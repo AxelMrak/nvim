@@ -8,7 +8,7 @@ return {
     config = function()
       require("mcphub").setup({
         port = 3004, -- Default hub port
-        config = vim.fn.expand("~/.config/nvim/mcpservers.json"), -- Absolute path required
+        config = vim.fn.expand("~/.config/mcpservers.json"), -- Absolute path required
         log = {
           level = vim.log.levels.WARN, -- DEBUG, INFO, WARN, ERROR
           to_file = true, -- Creates ~/.local/state/nvim/mcphub.log

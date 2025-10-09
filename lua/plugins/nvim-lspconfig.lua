@@ -1,13 +1,14 @@
 return {
   "neovim/nvim-lspconfig",
   dependencies = {
-    "williamboman/mason.nvim",
-    "williamboman/mason-lspconfig.nvim",
+    "mason-org/mason.nvim",
+    "mason-org/mason-lspconfig.nvim",
     "hrsh7th/cmp-nvim-lsp",
   },
   config = function()
     local lspconfig = require("lspconfig")
     local mason_lspconfig = require("mason-lspconfig")
+    local util = require("lspconfig.util")
     local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
     -- Enhanced capabilities for better completion
@@ -15,6 +16,18 @@ return {
     capabilities.textDocument.completion.completionItem.resolveSupport = {
       properties = { "documentation", "detail", "additionalTextEdits" },
     }
+
+    local default_document_highlight = vim.lsp.handlers["textDocument/documentHighlight"]
+    local function vtsls_document_highlight(err, result, ctx, config)
+      if err then
+        local message = err.message or ""
+        if err.code == -32603 and message:find("TypeScript Server Error", 1, true) and message:find("Could not find source file", 1, true) then
+          -- NOTE: vtsls can request highlights for files removed from the workspace; ignore the transient error
+          return
+        end
+      end
+      return default_document_highlight(err, result, ctx, config)
+    end
 
     local on_attach = function(client, bufnr)
       local map = function(mode, lhs, rhs, desc)
@@ -72,6 +85,15 @@ return {
     local server_configs = {
       -- TypeScript/JavaScript (vtsls)
       vtsls = {
+        filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
+        single_file_support = false,
+        root_dir = function(fname)
+          return util.root_pattern("tsconfig.json", "tsconfig.base.json", "package.json", "jsconfig.json")(fname)
+            or util.find_git_ancestor(fname)
+        end,
+        handlers = {
+          ["textDocument/documentHighlight"] = vtsls_document_highlight,
+        },
         settings = {
           typescript = {
             format = { enable = false },
@@ -312,22 +334,49 @@ return {
     })
 
     -- Setup handlers for all servers
-    mason_lspconfig.setup_handlers({
-      -- Default handler for servers without custom config
-      function(server_name)
-        local opts = {
-          on_attach = on_attach,
-          capabilities = capabilities,
-        }
+    local function setup(server_name)
+      local ok = pcall(require, "lspconfig.server_configurations." .. server_name)
+      if not ok then
+        return
+      end
+      local opts = {
+        on_attach = on_attach,
+        capabilities = capabilities,
+      }
 
-        -- Apply server-specific configuration
-        if server_configs[server_name] then
-          opts = vim.tbl_deep_extend("force", opts, server_configs[server_name])
+      if server_configs[server_name] then
+        opts = vim.tbl_deep_extend("force", opts, server_configs[server_name])
+      end
+
+      lspconfig[server_name].setup(opts)
+    end
+
+    if mason_lspconfig.setup_handlers then
+      mason_lspconfig.setup_handlers({
+        function(server_name)
+          setup(server_name)
+        end,
+      })
+    else
+      -- NOTE: mason.nvim v2 removed setup_handlers; fallback to manual setup
+      local installed = {}
+      if mason_lspconfig.get_installed_servers then
+        installed = mason_lspconfig.get_installed_servers()
+      else
+        installed = vim.tbl_keys(server_configs)
+      end
+
+      local seen = {}
+      for _, server_name in ipairs(installed) do
+        setup(server_name)
+        seen[server_name] = true
+      end
+      for server_name in pairs(server_configs) do
+        if not seen[server_name] then
+          setup(server_name)
         end
-
-        lspconfig[server_name].setup(opts)
-      end,
-    })
+      end
+    end
 
     -- Configure diagnostics
     vim.diagnostic.config({

@@ -33,7 +33,6 @@ return {
           DiffDelete = { bg = "#330000" },
         },
       })
-      vim.cmd.colorscheme("vercel")
     end,
   },
   {

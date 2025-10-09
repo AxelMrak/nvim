@@ -1,6 +1,6 @@
 return {
   {
-    "williamboman/mason.nvim",
+    "mason-org/mason.nvim",
     cmd = "Mason",
     keys = { { "<leader>cm", "<cmd>Mason<cr>", desc = "Mason" } },
     build = ":MasonUpdate",
@@ -23,7 +23,6 @@ return {
         "marksman",
         "intelephense",
         "sqlls",
-
         -- Formatters
         "prettierd",
         "stylua",
@@ -72,7 +71,7 @@ return {
     end,
   },
   {
-    "williamboman/mason-lspconfig.nvim",
+    "mason-org/mason-lspconfig.nvim",
     dependencies = { "mason.nvim" },
     opts = {
       handlers = {},
