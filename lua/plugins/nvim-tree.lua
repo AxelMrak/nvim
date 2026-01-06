@@ -1,6 +1,8 @@
 -- lua/plugins/nvim-tree.lua
+-- Disabled: Using Snacks explorer instead
 return {
   "nvim-tree/nvim-tree.lua",
+  enabled = false,
   version = "*",
   dependencies = { "nvim-tree/nvim-web-devicons" },
   keys = {
