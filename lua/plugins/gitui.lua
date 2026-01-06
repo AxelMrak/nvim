@@ -2,13 +2,7 @@ return {
   {
     "tpope/vim-fugitive",
     cmd = { "Git", "G" },
-    keys = {
-      { "<leader>gs", "<cmd>Git<cr>", desc = "Git status" },
-      { "<leader>gb", "<cmd>Git blame<cr>", desc = "Git blame" },
-      { "<leader>gc", "<cmd>Git commit<cr>", desc = "Git commit" },
-      { "<leader>gp", "<cmd>Git push<cr>", desc = "Git push" },
-      { "<leader>gl", "<cmd>Git log --oneline --graph<cr>", desc = "Git log" },
-    },
+    -- Keymaps centralized in which-key.lua
   },
   {
     "kdheepak/lazygit.nvim",
@@ -16,9 +10,7 @@ return {
       return vim.fn.executable("lazygit") == 1
     end,
     cmd = "LazyGit",
-    keys = {
-      { "<leader>gg", "<cmd>LazyGit<cr>", desc = "LazyGit" },
-    },
+    -- Keymaps centralized in which-key.lua
   },
 }
 

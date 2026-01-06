@@ -5,89 +5,103 @@ return {
     local lint = require("lint")
 
     lint.linters_by_ft = {
+      -- TypeScript/JavaScript
       javascript = { "eslint_d" },
       typescript = { "eslint_d" },
       javascriptreact = { "eslint_d" },
       typescriptreact = { "eslint_d" },
-      vue = { "eslint_d" },
-      svelte = { "eslint_d" },
       astro = { "eslint_d" },
-      php = { "phpcs" },
+
+      -- Python (ruff is fast and comprehensive)
+      python = { "ruff" },
+
+      -- Django/Jinja templates
+      htmldjango = { "djlint" },
+      jinja = { "djlint" },
+
+      -- Shell
       sh = { "shellcheck" },
       bash = { "shellcheck" },
+
+      -- Docker
       dockerfile = { "hadolint" },
+
+      -- Data formats
       yaml = { "yamllint" },
+
+      -- Markdown
+      markdown = { "markdownlint" },
     }
 
-    local function strlist(t)
-      local out = {}
-      for _, v in ipairs(t) do
-        if v ~= nil then
-          out[#out + 1] = tostring(v)
-        end
-      end
-      return out
-    end
+    -- === LINTER CONFIGURATIONS ===
 
     local eslint = lint.linters.eslint_d
     if eslint then
       eslint.stdin = true
       eslint.ignore_exitcode = true
-      eslint.args = function(ctx)
-        return strlist({
-          "--format",
-          "json",
-          "--stdin",
-          "--stdin-filename",
-          ctx.filename,
-        })
-      end
+      eslint.args = {
+        "--format",
+        "json",
+        "--stdin",
+        "--stdin-filename",
+        function()
+          return vim.api.nvim_buf_get_name(0)
+        end,
+      }
     end
 
-    local phpcs = lint.linters.phpcs
-    if phpcs then
-      phpcs.stdin = true
-      phpcs.args = function(ctx)
-        local standard = vim.env.PHPCS_STANDARD or (ctx.root and (ctx.root .. "/phpcs.xml")) or "PSR12"
-        return strlist({
-          "--standard=" .. standard,
-          "--report=json",
-          "-q",
-          "-", -- stdin
-        })
-      end
+    local ruff = lint.linters.ruff
+    if ruff then
+      ruff.stdin = true
+      ruff.args = {
+        "check",
+        "--output-format",
+        "json",
+        "--stdin-filename",
+        function()
+          return vim.api.nvim_buf_get_name(0)
+        end,
+        "-",
+      }
+    end
+
+    local djlint_linter = lint.linters.djlint
+    if djlint_linter then
+      djlint_linter.args = {
+        "--profile",
+        "django",
+        "--linter-output-format",
+        "{line}:{code}: {message}",
+      }
     end
 
     local shellcheck = lint.linters.shellcheck
     if shellcheck then
       shellcheck.stdin = true
-      shellcheck.args = function(_)
-        return { "--format", "json", "--external-sources", "-" }
-      end
+      shellcheck.args = { "--format", "json", "--external-sources", "-" }
     end
 
     local hadolint = lint.linters.hadolint
     if hadolint then
       hadolint.stdin = true
-      hadolint.args = function(_)
-        return { "--format", "json", "-" }
-      end
+      hadolint.args = { "--format", "json", "-" }
     end
 
     local yamllint = lint.linters.yamllint
     if yamllint then
       yamllint.stdin = true
-      yamllint.args = function(_)
-        return { "-f", "parsable", "-" }
-      end
+      yamllint.args = { "-f", "parsable", "-" }
     end
 
-    -- Auto lint
+    -- Auto lint on events
     local grp = vim.api.nvim_create_augroup("AxelLint", { clear = true })
     vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile", "InsertLeave", "BufWritePost" }, {
       group = grp,
       callback = function()
-        require("lint").try_lint()
+        -- Debounce to avoid spamming linters
+        vim.defer_fn(function()
+          require("lint").try_lint()
+        end, 100)
       end,
     })
   end,

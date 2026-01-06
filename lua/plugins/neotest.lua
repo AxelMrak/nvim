@@ -35,14 +35,17 @@ return {
     "nvim-neotest/nvim-nio",
     "nvim-lua/plenary.nvim",
     "nvim-treesitter/nvim-treesitter",
-    "antoinemadec/FixCursorHold.nvim", -- Required for neotest to work correctly
+    "antoinemadec/FixCursorHold.nvim",
     "mfussenegger/nvim-dap",
     "rcarriga/nvim-dap-ui",
+    -- JavaScript/TypeScript
     "mxsdev/nvim-dap-vscode-js",
     "marilari88/neotest-vitest",
     "nvim-neotest/neotest-jest",
     "thenbe/neotest-playwright",
     "arthur944/neotest-bun",
+    -- Python
+    "nvim-neotest/neotest-python",
   },
   keys = function()
     local has_vitest = exists_any({ "vitest.config.ts", "vitest.config.js", "vite.config.ts", "vite.config.js" })
@@ -87,7 +90,23 @@ return {
     local pj = get_package_json()
     local adapters = {}
 
-    -- Vitest detection
+    -- === PYTHON (pytest) ===
+    if exists_any({ "pytest.ini", "pyproject.toml", "setup.py", "setup.cfg", "conftest.py" }) then
+      table.insert(adapters, require("neotest-python")({
+        dap = { justMyCode = false }, -- Debug into libraries
+        runner = "pytest",
+        python = function()
+          -- Try to find project's venv python
+          local venv = vim.fn.getcwd() .. "/.venv/bin/python"
+          if vim.fn.executable(venv) == 1 then
+            return venv
+          end
+          return "python"
+        end,
+      }))
+    end
+
+    -- === JAVASCRIPT/TYPESCRIPT ===
     if exists_any({ "vitest.config.ts", "vitest.config.js", "vite.config.ts", "vite.config.js" }) then
       table.insert(adapters, require("neotest-vitest")({
         filter_dir = function(name)

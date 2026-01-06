@@ -36,9 +36,60 @@ return {
     end,
   },
   {
+    "nyoom-engineering/oxocarbon.nvim",
+    lazy = false,
+    priority = 1000,
+    config = function()
+      vim.opt.background = "dark"
+
+      vim.api.nvim_create_autocmd("ColorScheme", {
+        pattern = "oxocarbon",
+        callback = function()
+          local p = {
+            bg = "#000000",
+            fg = "#d0d0d0",
+            muted_red = "#d75f5f",
+            muted_green = "#87af87",
+            muted_blue = "#5f87af",
+            muted_yell = "#d8a657",
+            muted_cyan = "#5fafaf",
+            comment = "#585858",
+          }
+
+          vim.api.nvim_set_hl(0, "Normal", { bg = p.bg, fg = p.fg })
+          vim.api.nvim_set_hl(0, "NormalFloat", { bg = p.bg })
+          vim.api.nvim_set_hl(0, "NormalNC", { bg = p.bg })
+          vim.api.nvim_set_hl(0, "SignColumn", { bg = p.bg })
+          vim.api.nvim_set_hl(0, "Pmenu", { bg = p.bg })
+
+          vim.api.nvim_set_hl(0, "Function", { fg = p.muted_blue, italic = true })
+          vim.api.nvim_set_hl(0, "Constant", { fg = p.muted_yell, bold = true })
+          vim.api.nvim_set_hl(0, "Keyword", { fg = p.muted_red, italic = true })
+          vim.api.nvim_set_hl(0, "Statement", { fg = p.muted_red, italic = true })
+          vim.api.nvim_set_hl(0, "String", { fg = p.muted_green })
+          vim.api.nvim_set_hl(0, "Type", { fg = p.muted_cyan })
+          vim.api.nvim_set_hl(0, "Comment", { fg = p.comment, italic = true })
+
+          vim.api.nvim_set_hl(0, "DiagnosticError", { fg = p.muted_red, bg = "NONE" })
+          vim.api.nvim_set_hl(0, "ErrorMsg", { fg = p.muted_red, bg = "NONE" })
+          vim.api.nvim_set_hl(0, "DiagnosticWarn", { fg = p.muted_yell, bg = "NONE" })
+          vim.api.nvim_set_hl(0, "DiagnosticInfo", { fg = p.muted_blue, bg = "NONE" })
+          vim.api.nvim_set_hl(0, "DiagnosticHint", { fg = p.muted_cyan, bg = "NONE" })
+
+          vim.api.nvim_set_hl(0, "LineNr", { fg = "#333333", bg = p.bg })
+          vim.api.nvim_set_hl(0, "CursorLineNr", { fg = p.muted_blue, bg = p.bg, bold = true })
+          vim.api.nvim_set_hl(0, "FloatBorder", { fg = "#444444", bg = p.bg })
+          vim.api.nvim_set_hl(0, "Visual", { bg = "#223E55" })
+        end,
+      })
+
+      vim.cmd("colorscheme oxocarbon")
+    end,
+  },
+  {
     "LazyVim/LazyVim",
     opts = {
-      colorscheme = "vercel",
+      colorscheme = "oxocarbon",
     },
   },
 }

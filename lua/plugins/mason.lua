@@ -6,39 +6,54 @@ return {
     build = ":MasonUpdate",
     opts = {
       ensure_installed = {
-        -- LSP servers
-        "typescript-language-server",
+        -- === LSP SERVERS ===
+        -- TypeScript/JavaScript
         "vtsls",
-        "eslint-lsp",
-        "lua-language-server",
+        -- Python
+        "pyright",
+        -- Astro
+        "astro-language-server",
+        -- Web
         "html-lsp",
         "css-lsp",
         "tailwindcss-language-server",
+        "emmet-ls",
+        -- Data formats
         "json-lsp",
         "yaml-language-server",
-        "prisma-language-server",
+        "taplo", -- TOML (pyproject.toml, etc)
+        -- Shell/Infra
         "bash-language-server",
-        "dockerfile-language-server",
+        "docker-language-server",
         "docker-compose-language-service",
-        "marksman",
-        "intelephense",
+        "terraform-ls",
+        -- SQL
         "sqlls",
-        -- Formatters
-        "prettierd",
-        "stylua",
-        "sql-formatter",
-        "pint",
-        "shfmt",
-        "black",
-        "isort",
+        -- Markdown
+        "marksman",
+        -- GitHub Actions
+        "gh-actions-language-server",
 
-        -- Linters
-        "eslint_d",
-        "phpcs",
-        "shellcheck",
-        "hadolint",
-        "yamllint",
-        "markdownlint-cli2",
+        -- === FORMATTERS ===
+        "prettierd", -- JS/TS/CSS/HTML/JSON/YAML/MD
+        "stylua", -- Lua
+        "black", -- Python
+        "isort", -- Python imports
+        "ruff", -- Python (fast linter + formatter)
+        "djlint", -- Django/Jinja templates
+        "shfmt", -- Shell
+        "sql-formatter", -- SQL
+
+        -- === LINTERS ===
+        "eslint_d", -- JS/TS
+        "shellcheck", -- Shell
+        "hadolint", -- Dockerfile
+        "yamllint", -- YAML
+        "markdownlint-cli2", -- Markdown
+
+        -- === DEBUGGERS ===
+        "debugpy", -- Python
+        "js-debug-adapter", -- JS/TS
       },
     },
     config = function(_, opts)

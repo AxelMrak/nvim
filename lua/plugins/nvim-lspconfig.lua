@@ -21,7 +21,11 @@ return {
     local function vtsls_document_highlight(err, result, ctx, config)
       if err then
         local message = err.message or ""
-        if err.code == -32603 and message:find("TypeScript Server Error", 1, true) and message:find("Could not find source file", 1, true) then
+        if
+          err.code == -32603
+          and message:find("TypeScript Server Error", 1, true)
+          and message:find("Could not find source file", 1, true)
+        then
           -- NOTE: vtsls can request highlights for files removed from the workspace; ignore the transient error
           return
         end
@@ -75,15 +79,16 @@ return {
       map("n", "]d", vim.diagnostic.goto_next, "Next Diagnostic")
       map("n", "<leader>ld", vim.diagnostic.setloclist, "Diagnostics List")
 
+      -- Disable formatting for servers where we use external formatters
       if client.name == "ts_ls" or client.name == "tsserver" or client.name == "vtsls" then
         client.server_capabilities.documentFormattingProvider = false
         client.server_capabilities.documentRangeFormattingProvider = false
       end
     end
 
-    -- Server-specific configurations
+    -- Server-specific configurations (only servers you actually use)
     local server_configs = {
-      -- TypeScript/JavaScript (vtsls)
+      -- === TYPESCRIPT/JAVASCRIPT ===
       vtsls = {
         filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
         single_file_support = false,
@@ -96,7 +101,7 @@ return {
         },
         settings = {
           typescript = {
-            format = { enable = false },
+            format = { enable = false }, -- Use prettierd instead
             preferences = {
               importModuleSpecifierPreference = "non-relative",
             },
@@ -117,7 +122,8 @@ return {
           },
         },
       },
-      -- Python
+
+      -- === PYTHON ===
       pyright = {
         settings = {
           python = {
@@ -126,18 +132,27 @@ return {
               autoSearchPaths = true,
               useLibraryCodeForTypes = true,
               autoImportCompletions = true,
+              diagnosticSeverityOverrides = {
+                reportOptionalMemberAccess = "warning",
+                importModuleSpecifierPreference = "non-relative",
+              },
             },
           },
         },
       },
 
-      -- Lua
+      -- === ASTRO ===
+      astro = {
+        filetypes = { "astro" },
+      },
+
+      -- === LUA (for Neovim config) ===
       lua_ls = {
         settings = {
           Lua = {
             runtime = { version = "LuaJIT" },
             diagnostics = {
-              globals = { "vim", "use" },
+              globals = { "vim", "use", "LazyVim" },
             },
             workspace = {
               library = vim.api.nvim_get_runtime_file("", true),
@@ -149,91 +164,24 @@ return {
         },
       },
 
-      -- Go
-      gopls = {
-        settings = {
-          gopls = {
-            analyses = {
-              unusedparams = true,
-            },
-            staticcheck = true,
-            gofumpt = true,
-            hints = {
-              assignVariableTypes = true,
-              compositeLiteralFields = true,
-              compositeLiteralTypes = true,
-              constantValues = true,
-              functionTypeParameters = true,
-              parameterNames = true,
-              rangeVariableTypes = true,
-            },
-          },
-        },
-      },
-
-      -- Rust
-      rust_analyzer = {
-        settings = {
-          ["rust-analyzer"] = {
-            cargo = {
-              allFeatures = true,
-            },
-            procMacro = {
-              enable = true,
-            },
-            diagnostics = {
-              enable = true,
-            },
-          },
-        },
-      },
-
-      -- C/C++
-      clangd = {
-        cmd = {
-          "clangd",
-          "--background-index",
-          "--clang-tidy",
-          "--header-insertion=iwyu",
-          "--completion-style=detailed",
-          "--function-arg-placeholders",
-          "--fallback-style=llvm",
-        },
-        init_options = {
-          usePlaceholders = true,
-        },
-      },
-
-      -- HTML
+      -- === WEB ===
       html = {
-        filetypes = { "html", "templ" },
+        filetypes = { "html", "templ", "htmldjango", "jinja" },
       },
 
-      -- CSS
       cssls = {
         settings = {
           css = {
             validate = true,
-            lint = {
-              unknownAtRules = "ignore",
-            },
+            lint = { unknownAtRules = "ignore" }, -- For Tailwind @apply, @screen, etc.
           },
           scss = {
             validate = true,
-            lint = {
-              unknownAtRules = "ignore",
-            },
-          },
-          less = {
-            validate = true,
-            lint = {
-              unknownAtRules = "ignore",
-            },
+            lint = { unknownAtRules = "ignore" },
           },
         },
       },
 
-      -- TailwindCSS
       tailwindcss = {
         filetypes = {
           "html",
@@ -243,12 +191,35 @@ return {
           "javascriptreact",
           "typescript",
           "typescriptreact",
-          "vue",
-          "svelte",
+          "astro",
+        },
+        settings = {
+          tailwindCSS = {
+            experimental = {
+              classRegex = {
+                { "cva\\(([^)]*)\\)", "[\"'`]([^\"'`]*).*?[\"'`]" }, -- cva() support
+                { "cx\\(([^)]*)\\)", "(?:'|\"|`)([^']*)(?:'|\"|`)" }, -- cx() support
+                { "cn\\(([^)]*)\\)", "(?:'|\"|`)([^']*)(?:'|\"|`)" }, -- cn() support (shadcn)
+              },
+            },
+          },
         },
       },
 
-      -- JSON
+      emmet_ls = {
+        filetypes = {
+          "html",
+          "css",
+          "scss",
+          "javascript",
+          "javascriptreact",
+          "typescript",
+          "typescriptreact",
+          "astro",
+        },
+      },
+
+      -- === DATA FORMATS ===
       jsonls = {
         settings = {
           json = {
@@ -258,7 +229,6 @@ return {
         },
       },
 
-      -- YAML
       yamlls = {
         settings = {
           yaml = {
@@ -271,60 +241,25 @@ return {
         },
       },
 
-      -- Emmet
-      emmet_ls = {
-        filetypes = {
-          "html",
-          "css",
-          "scss",
-          "javascript",
-          "javascriptreact",
-          "typescript",
-          "typescriptreact",
-          "vue",
-          "svelte",
-        },
-      },
+      taplo = {}, -- TOML (pyproject.toml, Cargo.toml, etc.)
 
-      -- PHP
-      intelephense = {
-        settings = {
-          intelephense = {
-            files = {
-              maxSize = 1000000,
-            },
-          },
-        },
-      },
-
-      -- Java
-      jdtls = {
-        -- Note: jdtls is usually configured separately with nvim-jdtls
-        settings = {
-          java = {
-            signatureHelp = { enabled = true },
-            contentProvider = { preferred = "fernflower" },
-          },
-        },
-      },
-
-      -- Docker
-      dockerls = {},
-
-      -- Bash
+      -- === SHELL/INFRA ===
       bashls = {},
 
-      -- SQL
+      dockerls = {}, -- Dockerfile support (fallback)
+
+      docker_compose_language_service = {}, -- docker-compose.yml
+
+      terraformls = {},
+
+      -- === SQL ===
       sqlls = {},
 
-      -- Prisma
-      prismals = {},
-
-      -- Markdown
+      -- === MARKDOWN ===
       marksman = {},
 
-      -- Terraform
-      terraformls = {},
+      -- === GITHUB ACTIONS ===
+      gh_actions_ls = {},
     }
 
     -- Setup mason-lspconfig integration
@@ -335,10 +270,14 @@ return {
 
     -- Setup handlers for all servers
     local function setup(server_name)
-      local ok = pcall(require, "lspconfig.server_configurations." .. server_name)
+      local ok = pcall(require, "lspconfig.configs." .. server_name)
+      if not ok then
+        ok = pcall(require, "lspconfig.server_configurations." .. server_name)
+      end
       if not ok then
         return
       end
+
       local opts = {
         on_attach = on_attach,
         capabilities = capabilities,
