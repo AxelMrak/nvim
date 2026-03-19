@@ -1,4 +1,3 @@
--- lua/plugins/formatter.lua
 return {
   {
     "stevearc/conform.nvim",
@@ -10,73 +9,74 @@ return {
         lua = { "stylua" },
 
         -- TypeScript/JavaScript
-        typescript = { "prettierd" },
-        typescriptreact = { "prettierd" },
-        javascript = { "prettierd" },
-        javascriptreact = { "prettierd" },
+        typescript = { "biome" },
+        typescriptreact = { "biome" },
+        javascript = { "biome" },
+        javascriptreact = { "biome" },
 
         -- Astro
-        astro = { "prettierd" },
+        astro = { "biome" },
 
         -- Web
-        css = { "prettierd" },
-        scss = { "prettierd" },
-        html = { "prettierd" },
+        css = { "biome" },
+        scss = { "biome" },
+        html = { "biome" },
 
         -- Django/Jinja templates
         htmldjango = { "djlint" },
         jinja = { "djlint" },
 
         -- Data formats
-        json = { "prettierd" },
-        yaml = { "prettierd" },
+        json = { "biome" },
         toml = { "taplo" },
 
         -- Markdown
-        markdown = { "prettierd" },
+        markdown = { "biome" },
 
-        -- Python: ruff handles both linting AND formatting (replaces isort+black)
-        -- Fallback chain: try ruff first, then isort+black
-        python = function(bufnr)
-          if require("conform").get_formatter_info("ruff_format", bufnr).available then
-            return { "ruff_organize_imports", "ruff_format" }
-          else
-            return { "isort", "black" }
-          end
-        end,
+        -- Python
+        python = { "ruff_organize_imports", "ruff_format" },
 
         -- Shell
         sh = { "shfmt" },
         bash = { "shfmt" },
 
         -- SQL
-        sql = { "sql_formatter" },
+        sql = { "sqlfluff" },
       },
 
-      -- Formatter-specific overrides
       formatters = {
+        biome = {
+          timeout_ms = 3000,
+          prepend_args = { "format", "--stdin-file-path", "$FILENAME" },
+        },
+
         ruff_format = {
           timeout_ms = 5000,
+          prepend_args = { "format", "--stdin-filename", "$FILENAME" },
         },
         ruff_organize_imports = {
           timeout_ms = 3000,
+          prepend_args = { "check", "--select", "I", "--fix", "--stdin-filename", "$FILENAME" },
         },
-        isort = {
-          timeout_ms = 5000,
-        },
-        black = {
-          timeout_ms = 5000,
-        },
+
         djlint = {
           timeout_ms = 5000,
           prepend_args = { "--profile", "django" },
         },
         shfmt = {
-          prepend_args = { "-i", "2", "-ci" }, -- 2-space indent, case indent
+          prepend_args = { "-i", "2", "-ci" },
+        },
+        sqlfluff = {
+          timeout_ms = 5000,
+          prepend_args = { "format", "--dialect", "postgres" },
+        },
+        stylua = {
+          timeout_ms = 3000,
+        },
+        taplo = {
+          timeout_ms = 3000,
         },
       },
-      -- LazyVim manages format-on-save. Use :LazyExtras to adjust
-      -- or set vim.g.autoformat = false to disable globally.
     },
   },
 }

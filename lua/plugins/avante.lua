@@ -39,6 +39,12 @@ return {
       },
       instructions_file = vim.fn.expand("~/.config/nvim/avante.md"),
       behaviour = { enable_fastapply = false },
+      acp_providers = {
+        ["opencode"] = {
+          command = "opencode",
+          args = { "acp" },
+        },
+      },
     },
   },
 }

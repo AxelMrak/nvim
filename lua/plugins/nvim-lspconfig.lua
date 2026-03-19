@@ -80,7 +80,7 @@ return {
       map("n", "<leader>ld", vim.diagnostic.setloclist, "Diagnostics List")
 
       -- Disable formatting for servers where we use external formatters
-      if client.name == "ts_ls" or client.name == "tsserver" or client.name == "vtsls" then
+      if client.name == "ts_ls" or client.name == "tsserver" or client.name == "vtsls" or client.name == "eslint" then
         client.server_capabilities.documentFormattingProvider = false
         client.server_capabilities.documentRangeFormattingProvider = false
       end
@@ -101,7 +101,7 @@ return {
         },
         settings = {
           typescript = {
-            format = { enable = false }, -- Use prettierd instead
+            format = { enable = false },
             preferences = {
               importModuleSpecifierPreference = "non-relative",
             },
@@ -121,6 +121,35 @@ return {
             tsserver = { maxTsServerMemory = 8192 },
           },
         },
+      },
+
+      eslint = {
+        filetypes = {
+          "javascript",
+          "javascriptreact",
+          "typescript",
+          "typescriptreact",
+          "astro",
+          "vue",
+          "svelte",
+        },
+        settings = {
+          codeAction = {
+            disableRuleComment = { enable = true },
+            showDocumentation = { enable = true },
+          },
+          format = { enable = false },
+        },
+        root_dir = function(fname)
+          return util.root_pattern(
+            ".eslintrc.js",
+            ".eslintrc.cjs",
+            ".eslintrc.yaml",
+            ".eslintrc.yml",
+            ".eslintrc.json",
+            "package.json"
+          )(fname) or util.find_git_ancestor(fname)
+        end,
       },
 
       -- === PYTHON ===
@@ -232,11 +261,19 @@ return {
       yamlls = {
         settings = {
           yaml = {
+            format = {
+              enable = true,
+              singleQuote = false,
+              bracketSpacing = true,
+            },
             schemaStore = {
               enable = false,
               url = "",
             },
             schemas = require("schemastore").yaml.schemas(),
+            validate = true,
+            hover = true,
+            completion = true,
           },
         },
       },
@@ -246,9 +283,7 @@ return {
       -- === SHELL/INFRA ===
       bashls = {},
 
-      dockerls = {}, -- Dockerfile support (fallback)
-
-      docker_compose_language_service = {}, -- docker-compose.yml
+      dockerls = {},
 
       terraformls = {},
 

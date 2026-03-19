@@ -12,7 +12,7 @@ return {
       typescriptreact = { "eslint_d" },
       astro = { "eslint_d" },
 
-      -- Python (ruff is fast and comprehensive)
+      -- Python
       python = { "ruff" },
 
       -- Django/Jinja templates
@@ -32,8 +32,6 @@ return {
       -- Markdown
       markdown = { "markdownlint" },
     }
-
-    -- === LINTER CONFIGURATIONS ===
 
     local eslint = lint.linters.eslint_d
     if eslint then
@@ -93,12 +91,10 @@ return {
       yamllint.args = { "-f", "parsable", "-" }
     end
 
-    -- Auto lint on events
     local grp = vim.api.nvim_create_augroup("AxelLint", { clear = true })
     vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile", "InsertLeave", "BufWritePost" }, {
       group = grp,
       callback = function()
-        -- Debounce to avoid spamming linters
         vim.defer_fn(function()
           require("lint").try_lint()
         end, 100)

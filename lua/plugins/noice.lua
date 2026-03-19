@@ -6,9 +6,8 @@ return {
       "MunifTanjim/nui.nvim",
     },
     opts = {
-      -- Disable notify since LazyVim uses Snacks.notifier
       notify = {
-        enabled = false,
+        enabled = true,
       },
       lsp = {
         override = {

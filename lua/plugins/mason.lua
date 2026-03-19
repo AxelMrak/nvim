@@ -9,6 +9,7 @@ return {
         -- === LSP SERVERS ===
         -- TypeScript/JavaScript
         "vtsls",
+        "eslint-lsp",
         -- Python
         "pyright",
         -- Astro
@@ -21,11 +22,10 @@ return {
         -- Data formats
         "json-lsp",
         "yaml-language-server",
-        "taplo", -- TOML (pyproject.toml, etc)
+        "taplo",
         -- Shell/Infra
         "bash-language-server",
         "docker-language-server",
-        "docker-compose-language-service",
         "terraform-ls",
         -- SQL
         "sqlls",
@@ -35,25 +35,22 @@ return {
         "gh-actions-language-server",
 
         -- === FORMATTERS ===
-        "prettierd", -- JS/TS/CSS/HTML/JSON/YAML/MD
-        "stylua", -- Lua
-        "black", -- Python
-        "isort", -- Python imports
-        "ruff", -- Python (fast linter + formatter)
-        "djlint", -- Django/Jinja templates
-        "shfmt", -- Shell
-        "sql-formatter", -- SQL
+        "biome",
+        "stylua",
+        "ruff",
+        "djlint",
+        "shfmt",
+        "sqlfluff",
 
         -- === LINTERS ===
-        "eslint_d", -- JS/TS
-        "shellcheck", -- Shell
-        "hadolint", -- Dockerfile
-        "yamllint", -- YAML
-        "markdownlint-cli2", -- Markdown
+        "shellcheck",
+        "hadolint",
+        "yamllint",
+        "markdownlint-cli2",
+        "eslint_d",
 
         -- === DEBUGGERS ===
-        "debugpy", -- Python
-        "js-debug-adapter", -- JS/TS
+        "debugpy",
       },
     },
     config = function(_, opts)

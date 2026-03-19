@@ -30,6 +30,7 @@ return {
     local cop_ok, cop_sug = pcall(require, "copilot.suggestion")
     local copcmp_ok, copcmp = pcall(require, "copilot_cmp.comparators")
     local copcmp_src_ok = pcall(require, "copilot_cmp")
+    local last_tab_time = 0
 
     local unpack = table.unpack or unpack
 
@@ -112,11 +113,12 @@ return {
           fallback()
         end, { "i", "s" }),
         ["<Tab>"] = cmp.mapping(function(fallback)
-          -- Prefer accepting Copilot inline suggestion when visible
-          if cop_ok and cop_sug and cop_sug.is_visible() then
+          local now = vim.loop.now()
+          if now - last_tab_time < 300 and cop_ok and cop_sug and cop_sug.is_visible() then
             cop_sug.accept()
             return
           end
+          last_tab_time = now
           if cmp.visible() then
             cmp.select_next_item()
           elseif expand_or_jump() then
