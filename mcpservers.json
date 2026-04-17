@@ -1,32 +1,22 @@
 {
   "mcpServers": {
     "browsermcp": {
-      "args": [
-        "@browsermcp/mcp@latest"
-      ],
+      "args": ["@browsermcp/mcp@latest"],
       "command": "npx"
     },
     "github.com/upstash/context7-mcp": {
-      "args": [
-        "-y",
-        "@upstash/context7-mcp"
-      ],
+      "args": ["-y", "@upstash/context7-mcp"],
       "disabled": false,
       "command": "npx"
     },
     "github.com/modelcontextprotocol/servers/tree/main/src/sequentialthinking": {
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-sequential-thinking"
-      ],
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
       "disabled": false,
       "command": "npx"
     },
-    "playwright": {
-      "args": [
-        "@playwright/mcp@latest"
-      ],
-      "command": "npx"
+    "next-devtools": {
+      "command": "npx",
+      "args": ["-y", "next-devtools-mcp@latest"]
     },
     "git": {
       "args": [
@@ -46,7 +36,6 @@
       "command": "npx"
     }
   },
-  "nativeMCPServers": [
-    
-  ]
+  "nativeMCPServers": []
 }
+
